@@ -226,6 +226,12 @@ class RayDAPOTrainer(RayPPOTrainer):
                                 {k: np.array(v) for k, v in reward_extra_infos_dict.items()}
                             )
 
+                            for k, v in reward_extra_infos_dict.items():
+                                arr = np.asarray(v)
+                                if arr.dtype.kind in ("f", "i", "u", "b"):
+                                    metrics[f"reward/{k}/mean"] = float(arr.mean())
+                                    metrics[f"reward/{k}/std"]  = float(arr.std())
+
                         # compute rewards. apply_kl_penalty if available
                         if self.config.algorithm.use_kl_in_reward:
                             new_batch, kl_metrics = apply_kl_penalty(
